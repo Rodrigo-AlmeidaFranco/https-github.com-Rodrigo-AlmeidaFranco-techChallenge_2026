@@ -1,0 +1,12 @@
+torch
+transformers
+kagglehub==0.3.4
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.5.1
+matplotlib==3.9.2
+seaborn==0.13.2
+jupyter==1.0.0
+imbalanced-learn==0.12.3
+nbconvert==7.16.4
+
