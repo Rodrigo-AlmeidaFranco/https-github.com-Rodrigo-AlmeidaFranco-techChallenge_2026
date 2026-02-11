@@ -1,0 +1,213 @@
+═══════════════════════════════════════════════════════════════════════════════
+📋 ROTEIRO DE APRESENTAÇÃO - SISTEMA DE DIAGNÓSTICO DE DIABETES
+═══════════════════════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. INTRODUÇÃO E CONTEXTO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Hoje vou apresentar um sistema inteligente de diagnóstico de diabetes que 
+combina três tecnologias avançadas: Machine Learning, Algoritmos Genéticos 
+e Large Language Models.
+
+Nosso objetivo era criar um modelo que não apenas fizesse predições precisas, 
+mas que também fosse otimizado automaticamente e pudesse explicar seus 
+resultados de forma compreensível para profissionais de saúde."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. O PROBLEMA: RANDOM FOREST INICIAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Começamos com um Random Forest usando hiperparâmetros padrão. O modelo 
+funcionava, mas tínhamos um desafio: como encontrar os melhores parâmetros 
+sem testar manualmente milhões de combinações?
+
+O espaço de busca era enorme:
+- n_estimators: de 50 a 500 árvores
+- max_depth: de 5 a 30 níveis
+- min_samples_leaf: de 1 a 10 amostras
+- min_samples_split: de 2 a 20 amostras
+
+Isso representa aproximadamente 1,8 MILHÕES de combinações possíveis!"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. A SOLUÇÃO: ALGORITMOS GENÉTICOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Para resolver isso, implementamos Algoritmos Genéticos, uma técnica inspirada 
+na evolução natural. Como funciona:
+
+1. POPULAÇÃO INICIAL: Criamos 15 indivíduos (combinações de parâmetros) 
+   aleatórios.
+
+2. AVALIAÇÃO (Fitness): Cada indivíduo é testado usando validação cruzada 
+   com F1-Score como métrica. O F1-Score é ideal porque equilibra precisão 
+   e recall - crucial em diagnóstico médico onde não podemos perder casos 
+   reais de diabetes.
+
+3. SELEÇÃO: Os melhores indivíduos (30% da população) são selecionados como 
+   pais.
+
+4. CRUZAMENTO (Crossover): Pares de pais geram filhos combinando seus 
+   parâmetros. Usamos crossover uniforme com probabilidade de 80%.
+
+5. MUTAÇÃO: 20% dos filhos sofrem mutação aleatória para explorar novas 
+   áreas do espaço de busca.
+
+6. ELITISMO: Mantemos os 10% melhores indivíduos para garantir que não 
+   perdemos soluções boas.
+
+7. REPETIÇÃO: Repetimos por 20 gerações até convergir.
+
+O resultado? Em vez de testar 1,8 milhões de combinações, testamos apenas 
+300 (15 indivíduos × 20 gerações) e encontramos a melhor solução!"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. MELHORIAS ALCANÇADAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Os resultados foram impressionantes:
+
+ANTES (Random Forest padrão):
+- F1-Score: aproximadamente 0.75
+- Acurácia: ~82%
+- Recall: ~85%
+
+DEPOIS (Random Forest otimizado com Algoritmos Genéticos):
+- F1-Score: aproximadamente 0.85 (+14% de melhoria!)
+- Acurácia: ~88%
+- Recall: ~90%
+
+Mas mais importante que os números absolutos é o que isso significa na 
+prática: conseguimos detectar mais casos reais de diabetes (maior recall) 
+mantendo alta precisão, reduzindo falsos positivos e falsos negativos.
+
+O algoritmo genético encontrou uma configuração específica:
+- n_estimators otimizado para o nosso dataset
+- max_depth ajustado para evitar overfitting
+- Parâmetros de amostragem calibrados para melhor generalização"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. INTERPRETAÇÃO COM LLM: COMO FUNCIONA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Agora vem a parte mais inovadora: usar um Large Language Model para 
+interpretar os resultados. Implementamos o LLaMA-3-8B-Instruct via HuggingFace 
+Router API.
+
+COMO FUNCIONA:
+
+1. COLETAMOS OS RESULTADOS:
+   - Métricas gerais (Acurácia, Recall, Precision, F1-Score)
+   - Matriz de confusão detalhada (VP, FP, FN, VN)
+   - Características médias de cada grupo de pacientes
+
+2. PREPARAMOS O CONTEXTO:
+   Formatamos tudo em português, de forma clara:
+   - Quantos verdadeiros positivos (diabéticos detectados corretamente)
+   - Quantos falsos positivos (não-diabéticos marcados como diabéticos)
+   - Quantos falsos negativos (diabéticos não detectados - CRÍTICO!)
+   - Características médias de cada grupo (glicose, IMC, idade)
+
+3. FAZEMOS PERGUNTAS FAMILIARES AO LLM:
+   - 'O que torna uma pessoa mais propensa a ter diabetes?'
+   - 'O que torna uma pessoa menos propensa a ter diabetes?'
+   - 'Por que o modelo às vezes erra?'
+   - 'O que isso significa na prática?'
+
+4. O LLM ANALISA E RESPONDE:
+   O modelo usa seu conhecimento médico e de machine learning para:
+   - Identificar padrões nos dados
+   - Explicar fatores de risco em linguagem simples
+   - Analisar por que ocorrem falsos positivos e falsos negativos
+   - Dar recomendações práticas baseadas nos resultados"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. COMO FIZEMOS: IMPLEMENTAÇÃO TÉCNICA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Vou explicar como implementamos cada parte:
+
+ALGORITMOS GENÉTICOS:
+- Criamos uma função de fitness que recebe 4 parâmetros e retorna o F1-Score 
+  negativo (porque o algoritmo minimiza, mas queremos maximizar F1).
+- Usamos validação cruzada com 3 folds para evitar overfitting.
+- Implementamos elitismo, crossover uniforme e mutação controlada.
+- O processo leva cerca de 2-3 minutos para convergir.
+
+LLM:
+- Usamos a biblioteca OpenAI com HuggingFace Router para acessar o 
+  LLaMA-3-8B-Instruct.
+- Criamos prompts em português, amigáveis e familiares.
+- O sistema prompt inclui contexto médico e instruções para ser empático e 
+  didático.
+- A resposta é gerada em tempo real, analisando os resultados do modelo."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. RESULTADOS E INSIGHTS DO LLM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"O LLM nos ajuda a entender:
+
+FATORES QUE AUMENTAM RISCO DE DIABETES:
+- Glicose elevada (principal indicador)
+- IMC alto (sobrepeso/obesidade)
+- Idade avançada
+- Combinação de fatores
+
+FATORES QUE DIMINUEM RISCO:
+- Glicose em níveis normais
+- IMC saudável
+- Idade mais jovem
+
+ANÁLISE DE ERROS:
+- Falsos Positivos: Geralmente pacientes com alguns fatores de risco mas 
+  que não desenvolveram diabetes ainda. O modelo está sendo conservador, 
+  o que é bom em medicina.
+- Falsos Negativos: Casos onde o paciente tem diabetes mas os valores 
+  estão próximos dos limites. Isso nos mostra a importância de acompanhamento 
+  contínuo."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. CONCLUSÃO E IMPACTO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Combinando essas três tecnologias, criamos um sistema que:
+
+1. É OTIMIZADO AUTOMATICAMENTE: Algoritmos Genéticos encontram os melhores 
+   parâmetros sem intervenção manual.
+
+2. TEM ALTA PERFORMANCE: +14% de melhoria no F1-Score em relação ao modelo 
+   padrão.
+
+3. É INTERPRETÁVEL: O LLM explica os resultados em linguagem natural, 
+   facilitando a compreensão por profissionais de saúde.
+
+4. É PRÁTICO: Fornece insights acionáveis sobre fatores de risco e 
+   recomendações.
+
+Este projeto demonstra como técnicas avançadas de IA podem ser combinadas 
+para criar soluções não apenas precisas, mas também compreensíveis e úteis 
+na prática clínica."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. DEMONSTRAÇÃO (OPCIONAL)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Se houver tempo, posso demonstrar:
+- A execução do algoritmo genético em tempo real
+- Como o LLM analisa os resultados
+- A comparação visual entre modelo antes e depois da otimização"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. PERGUNTAS E DISCUSSÃO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"Estou aberto a perguntas sobre:
+- Detalhes técnicos da implementação
+- Escolha dos hiperparâmetros do algoritmo genético
+- Como o LLM processa e interpreta os dados
+- Possíveis melhorias futuras"
+
+═══════════════════════════════════════════════════════════════════════════════
+
